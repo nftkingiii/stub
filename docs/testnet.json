@@ -1,0 +1,26 @@
+{
+  "semaphoreVerifier": {
+    "address": "0x75bf48889a245cc566e1f8aaad5ba551032b7126",
+    "tx": "0x2975223e024fcfe5116a7434f1910998f4416a06b4eb6ab01b73d62960e69fb2"
+  },
+  "poseidonT3": {
+    "address": "0xa1d378d13553183bc4decc182fa4b8955fa7746d",
+    "tx": "0xbf73021109e47a4592b2441cb2922201ce98c7ca31efe364d31472bee0247ef1"
+  },
+  "semaphore": {
+    "address": "0x28e6853db9c60ab159e53db684f961c60a38073c",
+    "tx": "0xc538af19a02f693faf0d07c27efe68a949e40067b8cd9adbc36ea0798759ae1a"
+  },
+  "eligibility": {
+    "address": "0x950b61da87e99c2a6e4481acce647d61af62ce76",
+    "tx": "0x70070dc2fc0388aa5ed14adbaed7d29c5b0fe055eb1027e3abfad1d8f3c347a1"
+  },
+  "registry": {
+    "address": "0x45c788974607531220b457880ce196916014dab0",
+    "tx": "0x8380599d9b82e9c6e190ba885df8f11546c53630cc9e6a71be9f108b595fca72"
+  },
+  "trade": {
+    "address": "0x85fe0f06cd809256508a96380203f8f551862857",
+    "tx": "0x4a58f6157194763c9a90f06ef345d617c57f3eeaa3d447aa4529f0b09f51aa53"
+  }
+}

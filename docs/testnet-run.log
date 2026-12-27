@@ -1,0 +1,82 @@
+[3s] fund lawyer gas 21000 0x2e888ef5ab89603b539d26bcdabf3d7a5783bb86c86723d0cf69e03deec57564
+[5s] fund rival gas 21000 0xe76cdf71783fb2fee81d9bc778d0bfafa790faf32731c542d54ebddf00a1aa77
+[7s] fund third gas 21000 0x9eeb8ab3262da00a19032b6c02af3c2983ef9844cc8ce71df6babcf5dc3f4f99
+[8s] fund fourth gas 21000 0xd116fd4beec5d6dcca475dbd1cec82204cec7ddbe900d8264e7e01e507c6c850
+[10s] fund fifth gas 21000 0x2c7f4130942e924736f131e5fbd11974d2155d9e4a325c4e0ec5179c6d0d030e
+[11s] founder create gas 4564620 0xd930b6a3bdd29a4fa115d5ccf2fba07f48a075adf828fedffd6f589b986fe206
+[11s] company 0x79d00a26C4cb5EeFbC719141247acBE48fAfe133
+[13s] founder admit gas 48472 0xff0215f0f0c51b310faab49688ab554e7212007e8ceeb5c5f3ca52689572c3c0
+[41s] founder issue gas 787323 0xdd4d8b8c5b3da933b60ca7fa0d258289e1c95ae64e84682c34c16aceef10cedd
+[43s] founder admit gas 48472 0x66443bac41a5d7e296adaa5c5c792cb0324fea7ec02948b5836521d0122e85f9
+[61s] founder issue gas 798337 0xa7fb85421514833831ac8bd974a356ab577ee26f3332f12f7af5a3d2b14f5765
+[77s] ben proveAtLeast gas 573695 0x81830ff35c8544dabc444c4414a5cf3bb0e1ee24c12f26c11e9617b62e66d0b4
+[90s] ben proveAtLeast gas 556607 0x6301d25066966128c8b220e1193e8b318e4faf3f73855e884acd6c7cc5b7c29f
+[94s] PASS viewer reads yes for 100,000 1
+[98s] PASS viewer reads no for 1,000,000 0
+[98s] PASS viewer cannot read Ben’s shares - Account 0xfaEB12b6d0e2255eF4A29B75b3E775C3Fbca910a is not entitled to decrypt encrypted value 0xa9ef55fcdedae4abe2be57a58db5a14797b916806bff00000000000000610500
+[99s] PASS founder cannot read the answer - Account 0xEecb7042D40F36AbfC644a2Ac16b2db8db073AD8 is not entitled to decrypt encrypted value 0xc9128c7f1dc3a0f76db3c7edc9825f078ebbe1f187ff00000000000000610000
+[101s] founder setEligibleOnly gas 49706 0x2a0f6df5105e26f038d6126f6ad7b73957532bcff25668efe62ba99acdc65692
+[102s] founder inviteBuyer gas 120651 0x1375a8fbf971a5261f63b46031af232785daee5d4b084b946d42a6f6b32fac00
+[104s] founder inviteBuyer gas 65692 0xd13b13e8b7f620eb63da7bf117916a96c472a2f3d2f31f0c4a4eb23ec08f3d03
+[105s] founder inviteBuyer gas 68193 0x786a4d84b9f1f8ae5692514c8e51de8cb278ec1747a2869d3dbdaa0c5f0f446f
+[107s] founder inviteBuyer gas 70694 0x892e80566a8533c5945b063c8ccc510c7f3ef7a00244b7ccfa45ae21a85f7dfc
+[108s] founder inviteBuyer gas 73195 0x53c423baf2c51b719292e3a4099683e465a31c5dccc1dc4849d16a35f3e58ff6
+[126s] ben sealMinimum gas 336709 0x7a6bdc22d01ddc19464e9443e8fd7920a8b5caa288da2c65cac3113a01b4f2f4
+[129s] ada sealMinimum gas 336709 0xa287db4d7ee354133484bf13f8993080e580cd99b4fc4e4cfe03490f211aaac2
+[129s] PASS founder cannot read Ada’s lowest price - Account 0xEecb7042D40F36AbfC644a2Ac16b2db8db073AD8 is not entitled to decrypt encrypted value 0x2df953a19eed523898244db7ec822d4b76fac1596c0000000000000000610500
+[131s] lawyer addInvestor gas 145022 0x4c21affdf0559f4a1b5f7b8c80fda6548c25715cb1b49cb7b8c885684d4b9b36
+[133s] lawyer addInvestor gas 187905 0x5abf4e3b6fc8b31248b7352845e11ea168db47f78b7780ccb46a0680fab2a542
+[134s] lawyer addInvestor gas 176067 0xb6ec0306ffc81b361284747e7174ee068e0c000e7632ea8a370a530c64412db8
+[136s] lawyer addInvestor gas 183101 0x2d3c379968a7c71ff814cefd277dcc6096b0240ad4e06e3cb0e337a04bd0313a
+[138s] lawyer addInvestor gas 181229 0xf05ca9064bfc7a23bd398a1fdb0944502869ad5a77d4d5b877fdd63c7464d344
+[152s] PASS a buyer who has not proven cannot bid - The contract function "makeOffer" reverted.
+[155s] buyer prove gas 308384 0xf5ced85711ecbfb9dee825ea60e6f5f36f72528d4e6644faf5f4fc036faf3ef4
+[160s] rival prove gas 308384 0x74e6f382eaa6b9ef959e1aad137bd4fe12295094f41bbae074eaec8dacb4c57a
+[162s] third prove gas 308396 0x3713bb51a80babe3fd17f82ad3ee280c2d154d2f0b7849a96c2e903face11d8a
+[165s] fourth prove gas 308372 0xf248f032915da97a696c2bab895a53eafdbfcaab2bf4fb0059f8629fe94828c6
+[167s] fifth prove gas 308372 0xeccadb0c202a45c8634c9405e8f04cb8186b28e454bd2e08ac49372b7dbc3da6
+[169s] rival mint gas 52587 0xf6e2bf08026bcad4da558e8e0c688f87aafa46468bc5be528d5da9508ab2ae0b
+[171s] fourth mint gas 52587 0xf5958f2bd8e9c1c336449fd0a085142313750b358e9a9fe936728b7bd9d1cd94
+[171s] fifth mint gas 52575 0x72c71f15f2f4b0b98dc37d9fa6c66798256ae1fd8a4b4c1d5cd6c9f05d8791ed
+[171s] third mint gas 52587 0x69134377fef2f53ce7bc1b774e6c9bb61ea16b771e0ebcdce12a6e0793174fd8
+[171s] rival approve gas 46904 0xf4dbdfbe4be605f438a44d965f5180aa7c0d3e73117be58ddcac8b7ddeb5bd97
+[172s] fourth approve gas 46904 0x2b2cde221cdf0b1bd15467ee474cf6f736d164b1f597e62c92f6ec93c6b7f32e
+[172s] fifth approve gas 46892 0x0c2955c04ac3c4ff29c1928870ec12a7cb216030385e2daaea0980a0db82155a
+[172s] third approve gas 46904 0x31ac6c60079f7d83e41d1d046b911d3dd1c3cf62bc9ed0af2c8af83415046fe4
+[173s] rival wrap gas 374973 0xf0b2247ce671b55e3ca71a9eab760a9cc1961a45bfd965f4a8d01085253f962d
+[173s] buyer mint gas 52587 0x79cc2a5feb5cdc60f6e7e34851438deb8b9f87062e4c1591836f9f194a3c2c63
+[174s] fifth wrap gas 374957 0x7b6147cbaf6370da2ee5aa234abdd573dd0cf58e57b4bd6c5e3c3069b50a4df8
+[174s] third wrap gas 374969 0x6db7a709477a71539f299647fd25c9858baadc95e7e283eab98476ba7b9b65e6
+[174s] fourth wrap gas 374973 0x237c0cee767638958a018af4fcce09f0cc2874025e756d1249ba0b95bbdae3fd
+[176s] rival setOperator gas 51210 0xe1bb3e08a6a911d8ed2d5ca7a4e87d754dba91fd1c9d2e42a1f4ff12b0c6305e
+[176s] buyer approve gas 46904 0xa444559685e571c9de8ce173e726e0b1e3d8499c323393c306a62b483c9dd3c1
+[176s] fifth setOperator gas 51210 0xab8939e501dc4ce7a52ffc9b3778878124681096de13bb60db6b76bacc2d5340
+[176s] fourth setOperator gas 51210 0xe06888d120b199f84b9c0ce4a3b76394f3343e9505f98deefc9defc59c22b266
+[176s] third setOperator gas 51210 0x9fc16c34abbaea516fd41f0c41cef9833de9f316e1813133c98013ad5e12e1e4
+[177s] buyer wrap gas 349572 0x3a78cb054c3431c50bd3ddf7cdebefdad0fcab19ddfe2835ea8f554e746d5dce
+[178s] buyer setOperator gas 51210 0xe67020c8d0d74218910018ed07aed2722780c984ac1719f4833045588e37be0d
+[217s] buyer makeOffer gas 939509 0xb1c893bcc1715db22b2e0289c4e813b1e352fefb942fb15bd14e815bb939e003
+[219s] rival makeOffer gas 916633 0x1b223e29f34aec399b46f63cde79bd6c0564cb130f60110b5b1152a97a17edb1
+[226s] third makeOffer gas 919134 0x182583212516b28fb50481524a400e9c47f0d37ebd20d4dce1ca66d71cd771f3
+[228s] fourth makeOffer gas 921647 0x5463ac82b24eddf2d184060652db8ad3ecad98aac32824c5a0ca6ab57d720316
+[229s] fifth makeOffer gas 1819999 0xfe07f4bc1db25b7da8bd2723d1e73e30860ab42163434af97e57e1f2323b82bd
+[233s] PASS first buyer reads their own bid 100000
+[234s] PASS founder cannot read the first bid - Account 0xEecb7042D40F36AbfC644a2Ac16b2db8db073AD8 is not entitled to decrypt encrypted value 0x9ed2d55c62467253d80a3de859c7efcc14f877e4f8ff00000000000000610500
+[234s] PASS rival cannot read the first bid - Account 0x439568D5dAB7795d834b3d4eaAfDef129Fd2dA48 is not entitled to decrypt encrypted value 0x9ed2d55c62467253d80a3de859c7efcc14f877e4f8ff00000000000000610500
+[236s] ada countHolders gas 464546 0x19f9b521b664d8724b6fdf56bae63eaba81deb9c0ba9093f258a174371221a37
+[245s] PASS founder reads the best funded bid 150000
+[248s] PASS the answer names the winner 2
+[248s] PASS a losing bid cannot be accepted - The contract function "acceptOffer" reverted with the following signature: 0x6475522d
+[252s] before payout 600000000000 300000000000
+[257s] founder acceptOffer gas 1660912 0xed479a5cf276707b249f627f08f8039d1e9a45c51c83b306f97298267728693c
+[258s] ada payHolder gas 984045 0x6fff052de7f4b1f94d9afc4f5978c983ba5b3a33647b40c0a92125ca31c53500
+[260s] ben payHolder gas 957256 0x643f2a852a04126365bcd4692c870207e635343428c3b04b4737a700e463afa5
+[273s] PASS Ada was paid 780000000000
+[277s] PASS Ben was paid 135000000000
+[281s] PASS buyer has their money back true
+[284s] PASS third has their money back true
+[287s] PASS fourth has their money back true
+[291s] PASS fifth has their money back true
+[294s] PASS winner owns every share 6100000
+[294s] PASS winner owns the company 0x439568D5dAB7795d834b3d4eaAfDef129Fd2dA48
+[294s] founder has 0.0596001381 tBNB left. ALL PASSED

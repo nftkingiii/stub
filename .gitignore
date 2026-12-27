@@ -1,0 +1,16 @@
+node_modules/
+artifacts/
+cache/
+dist/
+.env
+.env.*
+!.env.example
+!web/.env.bsc
+PROJECT_STATE.md
+HACK_EVENT_GATE.json
+dist-bsc
+.env.local
+.vercel/
+video/
+docs/PLAN.md
+docs/forum-topic.md
