@@ -11,7 +11,9 @@ the smallest price that passes, and anyone holding out could be pressured.
 
 Built with the Zama Protocol for the BNB Privacy Hackathon.
 
-**Status:** live on BSC testnet. The website is not hosted yet. Not audited.
+**Try it:** [stubshares.vercel.app](https://stubshares.vercel.app). It runs on BSC testnet, so you need a browser wallet with a little test BNB.
+
+**Status:** live on BSC testnet. Not audited, and no real money.
 
 - Registry: [`0x45c788974607531220B457880cE196916014DAB0`](https://testnet.bscscan.com/address/0x45c788974607531220B457880cE196916014DAB0)
 - Investor list: [`0x950b61DA87E99c2a6E4481ACcE647D61Af62cE76`](https://testnet.bscscan.com/address/0x950b61DA87E99c2a6E4481ACcE647D61Af62cE76)
