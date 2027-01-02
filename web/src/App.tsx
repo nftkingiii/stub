@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { getAddress, isAddress, type Address } from 'viem';
 import { Access } from './Access';
 import { LOCAL, MARKET, PEOPLE, PEOPLE_AT, REGISTRY, TRADE, browserSession, browserWallets, explain, lastWallet, localSession, onWallet, type BrowserWallet, type Session } from './chain';
-import { companyCard, findCompanies, seenCompanies, short, useCompany, useNames, useSecrets, type Company } from './company';
+import { companyCard, findCompanies, myCompanies, seenCompanies, short, useCompany, useNames, useSecrets, type Company } from './company';
 import { Front } from './Front';
 import { MarketPage } from './Market';
 import { Sale } from './Sale';
@@ -190,7 +190,7 @@ export function App() {
           <Front problem={problem} start={start} busy={asking} hasWallet={hasWallet} action={LOCAL ? 'Try the demo' : 'Connect wallet'} />
         ) : market ? (
           <main key={`market${me.address}`}>
-            <MarketPage {...{ me, secrets, names, company }} />
+            <MarketPage {...{ me, secrets, names, company }} openDeal={(a) => (open(a), setTab('trade'))} />
           </main>
         ) : !address ? (
           <Companies me={me} open={open} />
@@ -229,7 +229,7 @@ export function App() {
   );
 }
 
-type Card = Awaited<ReturnType<typeof companyCard>> & { mine: boolean };
+type Card = Awaited<ReturnType<typeof companyCard>> & { role: string };
 const PER_SHEET = 4;
 
 function Companies({ me, open }: { me: Session; open: (a: Address) => void }) {
@@ -243,10 +243,15 @@ function Companies({ me, open }: { me: Session; open: (a: Address) => void }) {
     setList(null);
     setFailed(false);
     setStarting(false);
-    findCompanies(me.address)
-      .then((own) => {
-        const all = [...[...own].reverse(), ...seenCompanies(me.address).filter((a) => !own.includes(a))];
-        return Promise.all(all.map(async (address) => ({ ...(await companyCard(address)), mine: own.includes(address) })));
+    Promise.all([findCompanies(me.address), myCompanies(me.address)])
+      .then(([started, held]) => {
+        const all = [...new Set([...[...started].reverse(), ...held.map((c) => c.address), ...seenCompanies(me.address)])];
+        const role = (address: Address) => {
+          const now = held.find((c) => c.address === address);
+          if (started.includes(address)) return now?.owns === false || !now ? 'You sold it' : 'You started it';
+          return now?.owns ? 'You own it' : now ? 'You hold shares' : 'Opened from a link';
+        };
+        return Promise.all(all.map(async (address) => ({ ...(await companyCard(address)), role: role(address) })));
       })
       .then(
         (all) => stop || setList(all),
@@ -317,7 +322,7 @@ function Booklet({ cards, open }: { cards: Card[]; open: (a: Address) => void })
         >
           <span className="cell-top">
             <span>{c.symbol}</span>
-            <span className="role">{c.mine ? 'You started it' : 'Opened from a link'}</span>
+            <span className="role">{c.role}</span>
           </span>
           <span className="cell-end">
             <b>{c.name}</b>

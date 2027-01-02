@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { zeroHash, type Address, type Hex } from 'viem';
-import { companyAbi, marketAbi } from './abi';
-import { DOLLAR, LOCAL, MARKET, mintsFor, reader, seal, send, tokenAbi, type Session } from './chain';
-import { companyCard, count, day, findCompanies, loadCompany, money, parsePrice, remember, seenCompanies, short, type Company, type useNames, type useSecrets } from './company';
+import { companyAbi, marketAbi, tradeAbi } from './abi';
+import { DOLLAR, LOCAL, MARKET, TRADE, bulk, mintsFor, reader, seal, send, tokenAbi, type Session } from './chain';
+import { TRADE_STATE, allCompanies, companyCard, count, day, loadCompany, money, myCompanies, parsePrice, short, type Company, type RawTrade, type useNames, type useSecrets } from './company';
 import { OFFER, fund } from './Sale';
 import { Paper } from './Sheet';
 import { Sell } from './Trade';
@@ -44,12 +44,27 @@ async function loadMarket(me: Address) {
       bids: await Promise.all(bids[i]!.map(async (b, number) => ({ ...b, number, admitted: b.state !== BID.waiting || (await of<boolean>(l.company, 'admitted', [b.buyer])) }))),
     })),
   );
-  return { viewer: me, dollars, listings: listings.reverse() };
+  return { viewer: me, dollars, listings: listings.reverse(), deals: TRADE ? await loadDeals(me) : [] };
+}
+
+/** Shares offered straight to one wallet, across every company, so a buyer does not need the company's link. */
+async function loadDeals(me: Address) {
+  const found = await Promise.all(
+    (await allCompanies()).map(async (address) => {
+      const trades = (await bulk.readContract({ address: TRADE!, abi: tradeAbi, functionName: 'tradesOf', args: [address] })) as readonly RawTrade[];
+      const mine = trades.map((t, i) => ({ ...t, number: i + 1, late: t.state === TRADE_STATE.open && t.deadline * 1000 < Date.now() })).filter((t) => t.state !== TRADE_STATE.cancelled && (t.buyer === me || t.seller === me));
+      if (!mine.length) return [];
+      const name = await bulk.readContract({ address, abi: companyAbi, functionName: 'name' });
+      return mine.map((t) => ({ ...t, company: { address, name } }));
+    }),
+  );
+  return found.flat().sort((a, b) => b.deadline - a.deadline);
 }
 type Market = Awaited<ReturnType<typeof loadMarket>>;
 type Listing = Market['listings'][number];
 type Bid = Listing['bids'][number];
-type Props = { me: Session; secrets: ReturnType<typeof useSecrets>; names: ReturnType<typeof useNames>; company: Company | null };
+type Deal = Market['deals'][number];
+type Props = { me: Session; secrets: ReturnType<typeof useSecrets>; names: ReturnType<typeof useNames>; company: Company | null; openDeal: (company: Address) => void };
 type Inner = Props & { market: Market; refresh: () => Promise<void>; nameOf: (a: Address) => string };
 
 const VIEWS = ['For sale', 'My listings', 'My offers'] as const;
@@ -67,8 +82,6 @@ export function MarketPage(props: Props) {
     try {
       const next = await loadMarket(me.address);
       if (run !== latest.current) return;
-      // A buyer should find the company again later without needing its link.
-      for (const l of next.listings) if (l.bids.some((b) => b.buyer === me.address && b.state === BID.accepted)) remember(me.address, l.company.address);
       setMarket(next);
       setFailed(false);
     } catch (error) {
@@ -92,7 +105,11 @@ export function MarketPage(props: Props) {
   const offers = listings.flatMap((listing) => listing.bids.filter((b) => b.buyer === me.address).map((bid) => ({ listing, bid }))).sort((a, b) => b.bid.madeAt - a.bid.madeAt);
   const knocks = listings.filter((l) => l.live && l.company.owner === me.address && l.seller !== me.address).flatMap((l) => l.bids.filter((b) => !b.admitted).map((b) => ({ company: l.company, buyer: b.buyer })));
   const knocking = [...new Map(knocks.map((k) => [k.company.address + k.buyer, k])).values()];
-  const sizes = { 'For sale': listings.filter((l) => l.live).length, 'My listings': mine.length, 'My offers': offers.length };
+  const deals = now?.deals ?? [];
+  const toMe = deals.filter((d) => d.buyer === me.address);
+  const fromMe = deals.filter((d) => d.seller === me.address);
+  const fresh = toMe.filter((d) => d.state === TRADE_STATE.open && !d.late);
+  const sizes = { 'For sale': listings.filter((l) => l.live).length, 'My listings': mine.length + fromMe.length, 'My offers': offers.length + toMe.length };
   const inner = now && { ...props, market: now, refresh, nameOf };
   return (
     <>
@@ -115,34 +132,74 @@ export function MarketPage(props: Props) {
           </button>
         ))}
       </div>
+      {fresh.map((d) => (
+        <div key={d.company.address + d.number} className="banner with-action">
+          <p>
+            <b>
+              {nameOf(d.seller)} offered you {d.company.name} shares.
+            </b>{' '}
+            Only you can answer. Open until {day(d.deadline)}.
+          </p>
+          <button className="primary" onClick={() => props.openDeal(d.company.address)}>
+            See the offer
+          </button>
+        </div>
+      ))}
       {inner && knocking.map((k) => <Knock key={k.company.address + k.buyer} {...inner} {...k} />)}
       {!inner ? (
         <p className="empty">{failed ? 'Could not reach BNB Chain. Trying again.' : 'Looking…'}</p>
       ) : view === 'For sale' ? (
         <ForSale {...inner} listings={listings.filter((l) => l.live)} toOffers={() => setView('My offers')} />
       ) : view === 'My listings' ? (
-        mine.length ? (
+        mine.length || fromMe.length ? (
           <div className="deals">
             {mine.map((l) => (
               <MyListing key={String(l.id)} {...inner} listing={l} />
             ))}
+            <Direct title="Offered to one buyer" deals={fromMe} {...inner} />
           </div>
         ) : (
           <p className="empty">You have not listed any shares yet.</p>
         )
-      ) : offers.length ? (
-        <section className="panel">
+      ) : offers.length || toMe.length ? (
+        <div className="deals">
+        {offers.length > 0 && <section className="panel">
           <ul className="rows bids">
             {offers.map(({ listing, bid }) => (
               <MyOffer key={`${listing.id}-${bid.number}`} {...inner} listing={listing} bid={bid} />
             ))}
           </ul>
-        </section>
+        </section>}
+        <Direct title="Offered to you" deals={toMe} {...inner} />
+        </div>
       ) : (
         <p className="empty">You have not made any offers yet. Pick a listing under For sale.</p>
       )}
       {selling && <ListShares {...props} company={company} refresh={refresh} close={() => setSelling(false)} done={() => setView('My listings')} />}
     </>
+  );
+}
+
+/** Private sales between two wallets. They are answered inside the company, so each row leads there. */
+function Direct({ title, deals, me, nameOf, openDeal }: Inner & { title: string; deals: Deal[] }) {
+  if (!deals.length) return null;
+  return (
+    <section className="panel">
+      <h2>{title}</h2>
+      <ul className="rows bids">
+        {deals.map((d) => (
+          <li key={d.company.address + d.number}>
+            <Who address={d.company.address} name={d.company.name} note={d.seller === me.address ? `To ${nameOf(d.buyer)}` : `From ${nameOf(d.seller)}`} />
+            <span className="num">{d.state === TRADE_STATE.answered ? 'Answered. The result is sealed' : d.late ? 'Ran out' : d.seller === me.address ? 'Waiting for their answer' : 'Waiting for your answer'}</span>
+            <span className="actions">
+              <button className={d.state === TRADE_STATE.open && !d.late && d.buyer === me.address ? 'primary' : 'quiet'} onClick={() => openDeal(d.company.address)}>
+                {d.state === TRADE_STATE.answered ? 'See the result' : 'See the offer'}
+              </button>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -469,9 +526,8 @@ function ListShares({ me, secrets, names, company, refresh, close, done }: Props
     if (from) return;
     let stop = false;
     void (async () => {
-      const all = [...new Set([...(await findCompanies(me.address)), ...seenCompanies(me.address)])];
-      const held = await Promise.all(all.map((a) => reader.readContract({ address: a, abi: companyAbi, functionName: 'confidentialBalanceOf', args: [me.address] })));
-      const cards = await Promise.all(all.filter((_, i) => held[i] !== zeroHash).map(companyCard));
+      const held = (await myCompanies(me.address)).filter((c) => c.holds);
+      const cards = await Promise.all(held.map((c) => companyCard(c.address)));
       if (!stop) setList(cards);
     })().catch(() => stop || setList([]));
     return () => {
@@ -495,7 +551,7 @@ function ListShares({ me, secrets, names, company, refresh, close, done }: Props
           ))}
         </ul>
       ) : (
-        <p className="glass-note">You do not hold shares in any company yet. If you were given some, open that company’s link once and it will show here.</p>
+        <p className="glass-note">You do not hold shares in any company yet.</p>
       )}
       <Outcome task={task} />
     </Pop>

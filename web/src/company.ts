@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { getAddress, isAddress, zeroAddress, zeroHash, type Address, type Hex } from 'viem';
+import { getAddress, getContractAddress, isAddress, zeroAddress, zeroHash, type Address, type Hex } from 'viem';
 import { companyAbi, eligibilityAbi, registryAbi, tradeAbi } from './abi';
-import { ACL, DOLLAR, LOCAL, REGISTRY, TRADE, aclAbi, reader, tokenAbi, wakeLocalChain, type Session } from './chain';
+import { ACL, DOLLAR, LOCAL, REGISTRY, TRADE, aclAbi, bulk, reader, tokenAbi, wakeLocalChain, type Session } from './chain';
 
 export const STAGE = { none: 0, invited: 1, offered: 2, accepted: 3 } as const;
 
 /** One holder selling some shares to one buyer. `state` is 0 while open, 1 once answered, 2 if taken back. */
 export const TRADE_STATE = { open: 0, answered: 1, cancelled: 2 } as const;
-type RawTrade = { seller: Address; buyer: Address; deadline: number; state: number; shares: Hex; least: Hex; price: Hex; done: Hex; moved: Hex; paid: Hex };
+export type RawTrade = { seller: Address; buyer: Address; deadline: number; state: number; shares: Hex; least: Hex; price: Hex; done: Hex; moved: Hex; paid: Hex };
 
 export async function loadCompany(address: Address, me: Address) {
   const get = <T,>(functionName: string, args: unknown[] = []) =>
@@ -70,11 +70,34 @@ export const findCompanies = (founder: Address) =>
 export const isCompany = (address: Address) =>
   reader.readContract({ address: REGISTRY!, abi: registryAbi, functionName: 'isCompany', args: [address] });
 
+/** The newest companies on Stub. The registry makes nothing but companies, so its counter gives every address. */
+const NEWEST = 120;
+export async function allCompanies(): Promise<Address[]> {
+  const next = await bulk.getTransactionCount({ address: REGISTRY! });
+  const first = Math.max(1, next - NEWEST);
+  return Array.from({ length: Math.max(0, next - first) }, (_, i) => getContractAddress({ from: REGISTRY!, nonce: BigInt(next - 1 - i) }));
+}
+
+/** Companies this wallet owns or has held shares in, however it came by them. */
+export async function myCompanies(me: Address) {
+  const all = await allCompanies();
+  const mine = await Promise.all(
+    all.map(async (address) => {
+      const [owner, balance] = await Promise.all([
+        bulk.readContract({ address, abi: companyAbi, functionName: 'owner' }),
+        bulk.readContract({ address, abi: companyAbi, functionName: 'confidentialBalanceOf', args: [me] }),
+      ]);
+      return { address, owns: owner === me, holds: balance !== zeroHash };
+    }),
+  );
+  return mine.filter((c) => c.owns || c.holds);
+}
+
 /** Companies this wallet has opened from a link, kept in this browser so holders can find them again. */
 // Filed under the registry too, so companies from an older version of Stub do not linger in the list.
 const seenKey = (me: Address) => `stub:seen:${REGISTRY}:${me}`;
 export const seenCompanies = (me: Address): Address[] => JSON.parse(localStorage.getItem(seenKey(me)) || '[]');
-export const remember = (me: Address, company: Address) => {
+const remember = (me: Address, company: Address) => {
   const old = seenCompanies(me);
   if (!old.includes(company)) localStorage.setItem(seenKey(me), JSON.stringify([company, ...old].slice(0, 12)));
 };

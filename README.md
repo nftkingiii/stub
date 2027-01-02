@@ -18,7 +18,7 @@ Built with the Zama Protocol for the BNB Privacy Hackathon.
 - Registry: [`0x45c788974607531220B457880cE196916014DAB0`](https://testnet.bscscan.com/address/0x45c788974607531220B457880cE196916014DAB0)
 - Investor list: [`0x950b61DA87E99c2a6E4481ACcE647D61Af62cE76`](https://testnet.bscscan.com/address/0x950b61DA87E99c2a6E4481ACcE647D61Af62cE76)
 - Private share sales: [`0x85Fe0F06CD809256508a96380203F8f551862857`](https://testnet.bscscan.com/address/0x85Fe0F06CD809256508a96380203F8f551862857). Deployed on 26 Dec 2026. The full swap is tested on a local chain. The first testnet sale went through on 1 Jan 2027, between two wallets run by hand, in test money.
-- Marketplace: [`0x1d18eDd4D760bF4aFA5DD8aB2fD0F5c178EFF91c`](https://testnet.bscscan.com/address/0x1d18eDd4D760bF4aFA5DD8aB2fD0F5c178EFF91c). Deployed on 1 Jan 2027. The full sale is tested on a local chain.
+- Marketplace: [`0x1d18eDd4D760bF4aFA5DD8aB2fD0F5c178EFF91c`](https://testnet.bscscan.com/address/0x1d18eDd4D760bF4aFA5DD8aB2fD0F5c178EFF91c). Deployed on 1 Jan 2027. The same day a full sale ran through the public site with our own test wallets: a low offer, a good one, [the swap](https://testnet.bscscan.com/tx/0xea62a2ec8a9f11ff14a17f6f54a2465bce53f7a430fb5225205fa373fa91c31a) and the refund.
 - Example company, sold on testnet in a five-buyer auction with real encryption and real zero-knowledge proofs: [`0x79d00a26C4cb5EeFbC719141247acBE48fAfe133`](https://testnet.bscscan.com/address/0x79d00a26C4cb5EeFbC719141247acBE48fAfe133). A script, `web/story.mjs`, played every person. The highest bid had no money behind it and lost. The log is in `docs/testnet-run.log`.
 
 ## How it works

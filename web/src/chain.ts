@@ -34,6 +34,9 @@ export const chain = LOCAL ? hardhat : bscTestnet;
 const rpc = LOCAL ? 'http://127.0.0.1:8545' : import.meta.env.VITE_RPC_URL || 'https://bsc-testnet-rpc.publicnode.com';
 export const reader = createPublicClient({ chain, transport: http(rpc), pollingInterval: LOCAL ? 300 : 1500 });
 
+/** For lists that read many contracts at once. */
+export const bulk = createPublicClient({ chain, transport: http(rpc, { batch: { batchSize: 40, wait: 10 } }) });
+
 export const tokenAbi = parseAbi([
   'function confidentialBalanceOf(address) view returns (bytes32)',
   'function isOperator(address,address) view returns (bool)',
