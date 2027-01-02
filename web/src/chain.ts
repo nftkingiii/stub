@@ -26,6 +26,8 @@ export const REGISTRY = import.meta.env.VITE_REGISTRY as Address | undefined;
 export const DOLLAR = import.meta.env.VITE_DOLLAR as Address | undefined;
 /** Private share sales. A build without this address hides the page. */
 export const TRADE = import.meta.env.VITE_TRADE as Address | undefined;
+/** Listings anyone can offer on. A build without this address hides the page. */
+export const MARKET = import.meta.env.VITE_MARKET as Address | undefined;
 export const EXPLORER = LOCAL ? undefined : 'https://testnet.bscscan.com';
 
 export const chain = LOCAL ? hardhat : bscTestnet;
@@ -220,6 +222,12 @@ const MESSAGES: Record<string, string> = {
   NotSeller: 'Only the seller can take this back.',
   TradeClosed: 'This offer has already been answered or taken back.',
   ERC7984UnauthorizedSpender: 'The seller has not let Stub move these shares, or that permission ran out.',
+  AlreadyOffered: 'You already have an offer on this. Take it back to send another.',
+  TooManyOffers: 'This listing has its limit of 20 waiting offers.',
+  ListingClosed: 'This listing has been sold or taken down.',
+  ListingExpired: 'This listing has ended.',
+  OfferClosed: 'This offer has already been accepted or returned.',
+  InvalidShares: 'That is more shares than this company can have.',
   TooManyHolders: 'This company has reached 200 holders.',
 };
 

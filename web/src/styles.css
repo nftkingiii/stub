@@ -356,6 +356,7 @@ dialog.picker { height: fit-content; max-height: min(560px, calc(100dvh - 32px))
   .top { flex-wrap: wrap; padding: 8px 0; }
   .top-end { gap: 8px 12px; font-size: 0.875rem; }
   .rail, .rail:hover, .rail:has(:focus-visible) { position: sticky; top: 0; width: 100%; transition: none; flex-direction: row; padding: 6px 8px; justify-content: space-between; }
+  .rail { overflow-x: auto; }
   .rail button { width: auto; flex: none; padding: 0 9px; font-size: 0.9375rem; }
   .rail .icon { display: none; }
   .rail span { opacity: 1; }
@@ -412,3 +413,31 @@ dialog.picker { height: fit-content; max-height: min(560px, calc(100dvh - 32px))
 
 .offer + .proof { flex-direction: column; align-items: flex-start; gap: 10px; }
 .proof .quiet { white-space: nowrap; }
+
+/* Marketplace */
+.seg { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; margin: 24px 0 0; border-radius: 26px; background: #0b2328a6; border: 1px solid #ffffff24; }
+.seg button { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 22px; color: var(--soft); font-weight: 550; }
+.seg button:hover { color: #fff; }
+.seg button[aria-pressed='true'] { background: var(--mint); color: var(--deep); }
+.seg button span { font-size: 0.875rem; opacity: 0.8; }
+.market .cell:disabled { opacity: 1; cursor: default; }
+.market .cell-end > span { display: block; }
+.market .cell-end .go { margin-top: 14px; font-weight: 650; color: var(--green); }
+.market .cell-end strong { font-size: clamp(1rem, calc(100cqi / (var(--len, 9) * 0.66)), 2.75rem); }
+.market + .market { margin-top: 16px; }
+.listing-top { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 12px 24px; }
+.bids li { flex-wrap: wrap; padding: 12px 0; }
+.bids .who { flex: 1 1 220px; }
+.bids .num { flex: 1 1 240px; }
+.bids .num small { display: block; }
+.pick { margin-top: 8px; }
+.panel > .bids:first-child { margin-top: -12px; }
+.panel > .bids:first-child li:first-child { border-top: 0; }
+.panel > .bids:first-child:last-child { margin-bottom: -12px; }
+.roomy .paper, .roomy .cells { min-height: 264px; }
+@media (max-width: 860px) {
+  .seg { display: flex; flex-wrap: nowrap; }
+  .seg button { flex: 1 1 auto; justify-content: center; gap: 6px; padding: 0 8px; font-size: 0.9375rem; white-space: nowrap; }
+  .bids .num { flex-basis: 100%; text-align: left; }
+  .roomy .paper, .roomy .cells { min-height: 150px; }
+}

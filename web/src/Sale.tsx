@@ -671,7 +671,7 @@ function Buyer(props: PageProps & Facts & { set: number }) {
 export const OFFER = ['Get test dollars', 'Allow the payment', 'Encrypt the price', 'Place the offer'] as const;
 
 /** Tops up the wallet's test dollars, then lets one contract take a payment within the hour. */
-export async function fund({ me, company, secrets }: Pick<PageProps, 'me' | 'company' | 'secrets'>, cost: bigint, spender: Address, step: (text: string) => void, setPhase: (phase: string) => void) {
+export async function fund({ me, company, secrets }: Pick<PageProps, 'me' | 'secrets'> & { company: Pick<PageProps['company'], 'dollars'> }, cost: bigint, spender: Address, step: (text: string) => void, setPhase: (phase: string) => void) {
   setPhase(OFFER[0]);
   const held = company.dollars === zeroHash ? 0n : (await secrets.read(DOLLAR!, [company.dollars])).get(company.dollars) ?? 0n;
   if (held < cost) await getDollars(me, cost - held, step);

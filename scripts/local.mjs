@@ -34,8 +34,9 @@ for (let i = 1; i <= 4; i++) {
 }
 const registry = await deploy('contracts/StubRegistry.sol/StubRegistry', [dollar, eligibility]);
 const trade = await deploy('contracts/StubTrade.sol/StubTrade', [dollar, registry]);
+const market = await deploy('contracts/StubMarket.sol/StubMarket', [dollar, registry]);
 writeFileSync(
   new URL('../web/.env.local', import.meta.url),
-  `VITE_CHAIN=local\nVITE_REGISTRY=${registry}\nVITE_DOLLAR=${dollar}\nVITE_TRADE=${trade}\n`,
+  `VITE_CHAIN=local\nVITE_REGISTRY=${registry}\nVITE_DOLLAR=${dollar}\nVITE_TRADE=${trade}\nVITE_MARKET=${market}\n`,
 );
-console.log({ registry, dollar, eligibility, trade });
+console.log({ registry, dollar, eligibility, trade, market });

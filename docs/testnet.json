@@ -22,5 +22,9 @@
   "trade": {
     "address": "0x85fe0f06cd809256508a96380203f8f551862857",
     "tx": "0x4a58f6157194763c9a90f06ef345d617c57f3eeaa3d447aa4529f0b09f51aa53"
+  },
+  "market": {
+    "address": "0x1d18edd4d760bf4afa5dd8ab2fd0f5c178eff91c",
+    "tx": "0xb65874ffd5ff81b121d144edf37099e61636906ce9f77ffb1d5057177c4b7fb2"
   }
 }

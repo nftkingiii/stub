@@ -5,7 +5,7 @@ import type { PageProps } from './App';
 import { seal, send } from './chain';
 import { STAGE, count, day, parseShares, short } from './company';
 import { Paper, Roll, Sheet, share } from './Sheet';
-import { Form, Icon, Line, Outcome, Percent, Pop, Progress, Sealed, Who, useTask } from './ui';
+import { Form, Icon, Line, Outcome, Percent, Pop, Progress, ShareLine, Sealed, Who, useTask } from './ui';
 
 type Target = { to?: Address; name?: string };
 
@@ -193,7 +193,6 @@ function Preview({ to, name, amount, whole, note, ready }: { to: string; name: s
 }
 
 const badAddress = (text: string) => !!text.trim() && !isAddress(text.trim());
-const digits = (text: string) => text.replace(/[^\d,]/g, '');
 
 const ISSUE = ['Admit the wallet', 'Encrypt the amount', 'Record the certificate'] as const;
 
@@ -241,7 +240,7 @@ function Issue({ me, company, secrets, names, refresh, total, target, close }: P
             )}
           </Line>
           <Line label="Name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ada" disabled={!!task.busy} />
-          <Line label="Shares" value={shares} onChange={(e) => setShares(digits(e.target.value))} onBlur={() => amount !== null && setShares(count(amount))} inputMode="numeric" placeholder="1,000,000" aria-invalid={over} disabled={!!task.busy}>
+          <ShareLine label="Shares" value={shares} onText={setShares} placeholder="1,000,000" aria-invalid={over} disabled={!!task.busy}>
             {!!room &&
               ([[10n, '10%'], [25n, '25%'], [100n, 'All left']] as const).map(([part, label]) => {
                 const value = part === 100n ? room : (company.authorised * part) / 100n;
@@ -254,7 +253,7 @@ function Issue({ me, company, secrets, names, refresh, total, target, close }: P
                 );
               })}
             <Percent label="Percent of the share limit" whole={company.authorised} amount={amount} onAmount={(n) => setShares(n ? count(n) : '')} disabled={!!task.busy} />
-          </Line>
+          </ShareLine>
           {task.busy ? (
             <Progress steps={known ? ISSUE.slice(1) : ISSUE} now={task.busy} />
           ) : (
@@ -318,14 +317,14 @@ function Transfer({ me, company, secrets, names, refresh, close }: PageProps & {
                 </button>
               ))}
           </Line>
-          <Line label="Shares" value={shares} onChange={(e) => setShares(digits(e.target.value))} onBlur={() => amount !== null && setShares(count(amount))} inputMode="numeric" placeholder="1,000" aria-invalid={over} disabled={!!task.busy}>
+          <ShareLine label="Shares" value={shares} onText={setShares} placeholder="1,000" aria-invalid={over} disabled={!!task.busy}>
             {held ? (
               <button type="button" aria-pressed={amount === held} onClick={() => setShares(count(held))}>
                 All {count(held)}
               </button>
             ) : null}
             {held ? <Percent label="Percent of your shares" whole={held} amount={amount} onAmount={(n) => setShares(n ? count(n) : '')} disabled={!!task.busy} /> : null}
-          </Line>
+          </ShareLine>
           {task.busy ? (
             <Progress steps={SEND} now={task.busy} />
           ) : (

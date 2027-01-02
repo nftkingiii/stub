@@ -39,6 +39,7 @@ const semaphore = await deploy('semaphore', '@semaphore-protocol/contracts/Semap
 const eligibility = await deploy('eligibility', 'contracts/StubEligibility.sol/StubEligibility', [semaphore, checker]);
 const registry = await deploy('registry', 'contracts/StubRegistry.sol/StubRegistry', [CUSDC_MOCK, eligibility]);
 await deploy('trade', 'contracts/StubTrade.sol/StubTrade', [CUSDC_MOCK, registry]);
+await deploy('market', 'contracts/StubMarket.sol/StubMarket', [CUSDC_MOCK, registry]);
 
 const { abi } = artifact('contracts/StubRegistry.sol/StubRegistry');
 console.log({

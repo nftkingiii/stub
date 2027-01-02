@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { getAddress, isAddress, type Address } from 'viem';
 import { Access } from './Access';
-import { LOCAL, PEOPLE, PEOPLE_AT, REGISTRY, TRADE, browserSession, browserWallets, explain, lastWallet, localSession, onWallet, type BrowserWallet, type Session } from './chain';
+import { LOCAL, MARKET, PEOPLE, PEOPLE_AT, REGISTRY, TRADE, browserSession, browserWallets, explain, lastWallet, localSession, onWallet, type BrowserWallet, type Session } from './chain';
 import { companyCard, findCompanies, seenCompanies, short, useCompany, useNames, useSecrets, type Company } from './company';
 import { Front } from './Front';
+import { MarketPage } from './Market';
 import { Sale } from './Sale';
 import { Shares } from './Shares';
 import { Start } from './Start';
@@ -42,7 +43,25 @@ export function App() {
   const [me, setMe] = useState<Session | null>(null);
   const [problem, setProblem] = useState('');
   const [tab, setTab] = useState<(typeof TABS)[number][0]>('shares');
-  const { address, company, problem: missing, open, refresh } = useCompany(me);
+  const { address, company, problem: missing, open: openCompany, refresh } = useCompany(me);
+  // The marketplace spans every company, so it opens with or without one.
+  const inMarket = () => !!MARKET && new URLSearchParams(location.search).has('market');
+  const [market, setMarket] = useState(inMarket);
+  const open = (next: Address | null) => {
+    openCompany(next);
+    setMarket(false);
+  };
+  const show = (on: boolean) => {
+    if (on === market) return;
+    const at = address ? `company=${address}` : '';
+    history.pushState(null, '', on ? `?${at ? `${at}&` : ''}market` : at ? `?${at}` : location.pathname);
+    setMarket(on);
+  };
+  useEffect(() => {
+    const back = () => setMarket(inMarket());
+    addEventListener('popstate', back);
+    return () => removeEventListener('popstate', back);
+  }, []);
   const secrets = useSecrets(me);
   const names = useNames();
 
@@ -107,8 +126,10 @@ export function App() {
     toast('Wallet disconnected');
   };
   useEffect(() => {
-    document.title = company ? `${company.name} on Stub` : 'Stub';
-  }, [company]);
+    // On a phone the tabs scroll sideways.
+    document.querySelector('.rail [aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    document.title = market ? 'Marketplace on Stub' : company ? `${company.name} on Stub` : 'Stub';
+  }, [company, market, tab]);
 
   if (!REGISTRY)
     return (
@@ -120,19 +141,26 @@ export function App() {
 
   const Page = TABS.find(([id]) => id === tab)![2];
   const stale = !!company && company.viewer !== me?.address;
+  const rail = !!me && (!!company || !!MARKET);
   const hasWallet = LOCAL || wallets.length > 0;
   return (
-    <div className={`app ${company ? 'has-rail' : ''} ${LOCAL && me ? 'has-lens' : ''} ${me ? '' : 'at-front'}`}>
+    <div className={`app ${rail ? 'has-rail' : ''} ${LOCAL && me ? 'has-lens' : ''} ${me ? '' : 'at-front'}`}>
       {me && <Ground />}
-      {company && (
-        <nav className="rail" aria-label="Company">
-          {OPEN_TABS.map(([id, label]) => (
-            <button key={id} onClick={() => setTab(id)} aria-current={tab === id ? 'page' : undefined}>
+      {rail && (
+        <nav className="rail" aria-label="Pages">
+          {company && OPEN_TABS.map(([id, label]) => (
+            <button key={id} onClick={() => (show(false), setTab(id))} aria-current={!market && tab === id ? 'page' : undefined}>
               <Icon name={id} />
               <span>{label}</span>
             </button>
           ))}
-          <button className="last" onClick={() => open(null)}>
+          {MARKET && (
+            <button onClick={() => show(true)} aria-current={market ? 'page' : undefined}>
+              <Icon name="market" />
+              <span>Marketplace</span>
+            </button>
+          )}
+          <button className="last" onClick={() => open(null)} aria-current={!market && !address ? 'page' : undefined}>
             <Icon name="switch" />
             <span>Companies</span>
           </button>
@@ -145,7 +173,7 @@ export function App() {
             Stub
           </button>
           <div className="top-end">
-            {company && <CompanyMenu key={company.address} company={company} />}
+            {company && !market && <CompanyMenu key={company.address} company={company} />}
             {LOCAL && <span className="demo">Local demo, test wallets</span>}
             {me ? (
               <WalletMenu address={me.address} onDisconnect={disconnect} />
@@ -160,6 +188,10 @@ export function App() {
         </header>
         {!me ? (
           <Front problem={problem} start={start} busy={asking} hasWallet={hasWallet} action={LOCAL ? 'Try the demo' : 'Connect wallet'} />
+        ) : market ? (
+          <main key={`market${me.address}`}>
+            <MarketPage {...{ me, secrets, names, company }} />
+          </main>
         ) : !address ? (
           <Companies me={me} open={open} />
         ) : company ? (

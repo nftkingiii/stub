@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type FormEvent, type PointerEvent, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent, type PointerEvent, type ReactNode } from 'react';
 import type { Address } from 'viem';
 import { explain } from './chain';
 import { count, parsePercent, partOf, short } from './company';
@@ -92,6 +92,34 @@ export function Line({ label, children, ...input }: { label: string; children?: 
       <input id={id} autoComplete="off" spellCheck={false} {...input} />
       {children && <span className="presets">{children}</span>}
     </div>
+  );
+}
+
+/** A share count that shows its commas while it is typed. */
+export function ShareLine({ onText, ...rest }: { onText: (text: string) => void; children?: ReactNode; label: string } & Omit<React.InputHTMLAttributes<HTMLInputElement>, 'onChange'>) {
+  const cursor = useRef<{ box: HTMLInputElement; after: number } | null>(null);
+  // Adding commas moves the cursor to the end, so put it back behind the same digit.
+  useLayoutEffect(() => {
+    if (!cursor.current) return;
+    const { box, after } = cursor.current;
+    cursor.current = null;
+    let at = 0;
+    for (let seen = 0; at < box.value.length && seen < after; at++) if (box.value[at] !== ',') seen++;
+    box.setSelectionRange(at, at);
+  });
+  return (
+    <Line
+      {...rest}
+      inputMode="numeric"
+      onChange={(e) => {
+        const box = e.target;
+        const digits = box.value.replace(/\D/g, '').slice(0, 15);
+        const text = digits && count(BigInt(digits));
+        const before = box.value.slice(0, box.selectionStart ?? box.value.length).replace(/\D/g, '').length;
+        cursor.current = { box, after: before - (digits.length - text.replace(/\D/g, '').length) };
+        onText(text);
+      }}
+    />
   );
 }
 
@@ -195,6 +223,7 @@ const PATHS = {
   shares: 'M4 5h4v14H4zM11 5h9v4a3 3 0 0 0 0 6v4h-9z',
   access: 'M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6zM12 9.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z',
   trade: 'M4 8.5h15M15.5 5L19 8.5 15.5 12M20 15.5H5M8.5 12L5 15.5 8.5 19',
+  market: 'M4 10l1.5-5h13L20 10M4 10h16M5.5 10v9h13v-9M10 19v-5h4v5',
   sale: 'M4 12V4h8l8 8-8 8zM8.5 7.5v1',
   switch: 'M5 20V5h8v15M13 10h6v10M3 20h18M8 9h2M8 13h2',
   close: 'M6 6l12 12M18 6L6 18',

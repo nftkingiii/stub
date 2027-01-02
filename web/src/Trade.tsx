@@ -1,12 +1,12 @@
 import { useState, type CSSProperties } from 'react';
 import { getAddress, isAddress, zeroHash, type Address } from 'viem';
-import { companyAbi, tradeAbi } from './abi';
+import { companyAbi, marketAbi, tradeAbi } from './abi';
 import type { PageProps } from './App';
-import { LOCAL, TRADE, mintsFor, seal, send } from './chain';
+import { LOCAL, MARKET, TRADE, mintsFor, seal, send } from './chain';
 import { STAGE, TRADE_STATE, count, day, money, parsePrice, parseShares, short, type Company } from './company';
 import { Big, Dollars, OFFER, fund } from './Sale';
 import { Paper, Roll } from './Sheet';
-import { Form, Line, Outcome, Percent, Pop, Progress, Who, copyLink, useTask } from './ui';
+import { Form, Line, Outcome, Percent, Pop, Progress, ShareLine, Who, copyLink, useTask } from './ui';
 
 type Deal = Company['trades'][number];
 // The swap runs through the company, so its refusals can come back through this contract.
@@ -32,7 +32,7 @@ export function Trade(props: PageProps) {
       <div className="title">
         <div>
           <h1>Sell some shares</h1>
-          <p className="lede">One holder sells to one buyer. Neither shows the other their price, and the company stays with its owner.</p>
+          <p className="lede">{MARKET ? 'List shares on the marketplace, or offer them to one buyer. Prices stay sealed' : 'One holder sells to one buyer. Neither shows the other their price'}, and the company stays with its owner.</p>
         </div>
         <div className="actions">
           <Dollars {...props} />
@@ -56,7 +56,7 @@ export function Trade(props: PageProps) {
       )}
       {!mine.length && (
         <section className="panel">
-          <h2>{holds ? 'How it works' : 'Nothing for you here yet'}</h2>
+          <h2>{holds ? (MARKET ? 'How selling to one buyer works' : 'How it works') : 'Nothing for you here yet'}</h2>
           {holds ? (
             <ol className="how">
               <li>Choose a buyer and seal two numbers: how many shares, and the least you would take for each.</li>
@@ -256,10 +256,13 @@ function DealCard(props: PageProps & { deal: Deal; nameOf: (a: Address) => strin
 }
 
 const SELL = ['Check your holding', 'Let Stub swap them', 'Encrypt both numbers', 'Send the offer'] as const;
+const LIST = ['Check your holding', 'Let Stub swap them', 'Encrypt your least price', 'List the shares'] as const;
 const LET_IN = 'Allow the buyer';
 
-function Sell({ me, company, secrets, names, refresh, close }: PageProps & { close: () => void }) {
+/** To the marketplace, where anyone can offer, or to one buyer you name. `listed` means the marketplace is asking. */
+export function Sell({ me, company, secrets, names, refresh, close, listed }: PageProps & { close: () => void; listed?: () => void }) {
   const task = useTask(refresh);
+  const [anyone, setAnyone] = useState(!!MARKET);
   const [to, setTo] = useState('');
   const [name, setName] = useState('');
   const [text, setText] = useState('');
@@ -270,18 +273,36 @@ function Sell({ me, company, secrets, names, refresh, close }: PageProps & { clo
   const buyer = isAddress(to.trim()) ? getAddress(to.trim()) : undefined;
   const amount = parseShares(text);
   const price = parsePrice(least);
-  const wrong = !!to.trim() && !buyer;
-  const self = buyer === me.address;
+  const wrong = !anyone && !!to.trim() && !buyer;
+  const self = !anyone && buyer === me.address;
   const over = amount !== null && held !== undefined && amount > held;
   const tooHigh = price !== null && price > company.maxPrice;
   const dayCount = Number(days);
   const badDays = !Number.isInteger(dayCount) || dayCount < 1 || dayCount > 29;
-  const ready = !!buyer && !self && !!amount && !over && !!price && !tooHigh && !badDays;
+  const ready = (anyone || (!!buyer && !self)) && !!amount && !over && !!price && !tooHigh && !badDays;
   const others = company.holders.filter((h) => h.address !== me.address).slice(0, 3);
   // The owner is the one who allows new holders, so an owner selling does it here.
-  const steps: readonly string[] = company.isOwner && buyer && !company.holders.some((h) => h.address === buyer) ? [SELL[0], LET_IN, ...SELL.slice(1)] : SELL;
+  const steps: readonly string[] = anyone ? LIST : company.isOwner && buyer && !company.holders.some((h) => h.address === buyer) ? [SELL[0], LET_IN, ...SELL.slice(1)] : SELL;
+  const list = async () => {
+    const ok = await task.run(LIST[0], async (step) => {
+      const have = held ?? (await secrets.read(company.address, [balance])).get(balance)!;
+      if (amount! > have) throw new Error(`You hold ${count(have)} shares.`);
+      step(LIST[1]);
+      await send(me, company.address, companyAbi, 'setOperator', [MARKET!, Math.floor(Date.now() / 1000) + 31 * DAY]);
+      step(LIST[2]);
+      const sealed = await seal(me, MARKET!, price!);
+      step(LIST[3]);
+      await send(me, MARKET!, marketAbi, 'list', [company.address, amount, Math.floor(Date.now() / 1000) + dayCount * DAY, ...sealed]);
+      return 'Listed. Offers will show under Marketplace';
+    });
+    if (!ok) return;
+    listed?.();
+    close();
+  };
   const submit = async () => {
     if (!ready) return;
+    if (anyone) return list();
+    if (!buyer) return;
     const ok = await task.run(SELL[0], async (step) => {
       const have = held ?? (await secrets.read(company.address, [balance])).get(balance)!;
       if (amount > have) throw new Error(`You hold ${count(have)} shares.`);
@@ -305,6 +326,21 @@ function Sell({ me, company, secrets, names, refresh, close }: PageProps & { clo
   return (
     <Pop title="Sell my shares" onClose={close}>
       <Form onSubmit={submit}>
+        {MARKET && !listed && (
+          <div className="line">
+            <span className="line-label">Sell to</span>
+            <span className="presets">
+              <button type="button" aria-pressed={anyone} disabled={busy} onClick={() => setAnyone(true)}>
+                Marketplace
+              </button>
+              <button type="button" aria-pressed={!anyone} disabled={busy} onClick={() => setAnyone(false)}>
+                One buyer
+              </button>
+            </span>
+          </div>
+        )}
+        {!anyone && (
+          <>
         <Line label="Buyer" value={to} onChange={(e) => setTo(e.target.value)} placeholder="0x…" aria-invalid={wrong || self} disabled={busy}>
           {!to &&
             others.map((h) => (
@@ -321,7 +357,9 @@ function Sell({ me, company, secrets, names, refresh, close }: PageProps & { clo
             ))}
         </Line>
         <Line label="Name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Orchard" disabled={busy} />
-        <Line label="Shares" value={text} onChange={(e) => setText(e.target.value.replace(/[^\d,]/g, ''))} onBlur={() => amount !== null && setText(count(amount))} inputMode="numeric" placeholder="100,000" aria-invalid={over} disabled={busy}>
+          </>
+        )}
+        <ShareLine label="Shares" value={text} onText={setText} placeholder="100,000" aria-invalid={over} disabled={busy}>
           {held ? (
             <>
               <button type="button" aria-pressed={amount === held} onClick={() => setText(count(held))}>
@@ -334,7 +372,7 @@ function Sell({ me, company, secrets, names, refresh, close }: PageProps & { clo
               See what I hold
             </button>
           )}
-        </Line>
+        </ShareLine>
         <Line label="Least price" value={least} onChange={(e) => setLeast(e.target.value)} inputMode="decimal" placeholder="0.20 a share" aria-invalid={tooHigh} disabled={busy} />
         <Line label="Open for" value={days} onChange={(e) => setDays(e.target.value.replace(/\D/g, '').slice(0, 2))} inputMode="numeric" aria-invalid={badDays} disabled={busy}>
           {['3', '7', '14'].map((d) => (
@@ -357,11 +395,13 @@ function Sell({ me, company, secrets, names, refresh, close }: PageProps & { clo
                     ? `The most this company can take is ${money(company.maxPrice)} a share.`
                     : badDays
                       ? 'Pick between 1 and 29 days.'
-                      : 'The buyer sees the share count, never your least price. You are paid what they name if it is at least that much. Others can see that you made an offer to this wallet, not the numbers.'}
+                      : anyone
+                        ? 'Everyone can see the company and the share count. Your least price stays sealed, and you choose which offer to accept.'
+                        : 'The buyer sees the share count, never your least price. You are paid what they name if it is at least that much. Others can see that you made an offer to this wallet, not the numbers.'}
           </p>
         )}
         <button className="primary" disabled={!ready || busy}>
-          {busy ? 'Sealing…' : 'Send the offer'}
+          {busy ? 'Sealing…' : anyone ? 'List the shares' : 'Send the offer'}
         </button>
         {task.failure && <Outcome task={task} />}
       </Form>

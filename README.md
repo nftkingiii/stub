@@ -2,7 +2,7 @@
 
 A private cap table on BNB Chain. A company issues shares as encrypted balances. Each
 holder sees only their own, and every permission the company gives is on record. A holder can
-sell some of their shares to one buyer without either showing their price. The whole company
+sell some of their shares on a marketplace with sealed prices, or to one buyer. The whole company
 can be sold the same way: each holder seals the lowest price they would take, buyers seal
 offers, the contract answers yes or no, and every losing price stays sealed.
 
@@ -17,7 +17,8 @@ Built with the Zama Protocol for the BNB Privacy Hackathon.
 
 - Registry: [`0x45c788974607531220B457880cE196916014DAB0`](https://testnet.bscscan.com/address/0x45c788974607531220B457880cE196916014DAB0)
 - Investor list: [`0x950b61DA87E99c2a6E4481ACcE647D61Af62cE76`](https://testnet.bscscan.com/address/0x950b61DA87E99c2a6E4481ACcE647D61Af62cE76)
-- Private share sales: [`0x85Fe0F06CD809256508a96380203F8f551862857`](https://testnet.bscscan.com/address/0x85Fe0F06CD809256508a96380203F8f551862857). Deployed on 26 Dec 2026. The full swap is tested on a local chain. No sale has been made on testnet yet.
+- Private share sales: [`0x85Fe0F06CD809256508a96380203F8f551862857`](https://testnet.bscscan.com/address/0x85Fe0F06CD809256508a96380203F8f551862857). Deployed on 26 Dec 2026. The full swap is tested on a local chain. The first testnet sale went through on 1 Jan 2027, between two wallets run by hand, in test money.
+- Marketplace: [`0x1d18eDd4D760bF4aFA5DD8aB2fD0F5c178EFF91c`](https://testnet.bscscan.com/address/0x1d18eDd4D760bF4aFA5DD8aB2fD0F5c178EFF91c). Deployed on 1 Jan 2027. The full sale is tested on a local chain.
 - Example company, sold on testnet in a five-buyer auction with real encryption and real zero-knowledge proofs: [`0x79d00a26C4cb5EeFbC719141247acBE48fAfe133`](https://testnet.bscscan.com/address/0x79d00a26C4cb5EeFbC719141247acBE48fAfe133). A script, `web/story.mjs`, played every person. The highest bid had no money behind it and lost. The log is in `docs/testnet-run.log`.
 
 ## How it works
@@ -32,6 +33,12 @@ Built with the Zama Protocol for the BNB Privacy Hackathon.
   not the least price, and gets one try at naming a price. If it is enough and both sides can
   deliver, shares and money swap in that transaction. If not, nothing moves. The transaction
   looks the same from outside either way. The owner must have admitted the buyer first.
+- `StubMarket` is a marketplace across every company. The seller lists a public number of shares
+  and seals the least they would take. Anyone can send one sealed offer, with the money held by
+  the contract. The seller can read an offer only if it reaches their least price and is paid for.
+  They accept one, and shares and money swap in that transaction. The buyer is never told whether
+  their price was high enough, so repeat offers do not help them find the least price. Anyone not
+  chosen takes their money back. The owner must admit the buyer before the swap.
 - Selling the whole company takes up to five invited buyers. Before bidding closes, each holder can call `sealMinimum` with
   the lowest price they would take. Only that holder can read it, not even the owner.
 - Each buyer bids once. The price per share and the escrowed total stay encrypted. When every
@@ -91,6 +98,10 @@ Built with the Zama Protocol for the BNB Privacy Hackathon.
 - After an answered private sale the buyer joins the public holder list, even if the answer was
   no and they hold zero.
 - In a private sale the buyer pays the price they named, which can be more than the least price.
+- On the marketplace, the share count, the seller and everyone who made an offer are public. So is
+  which offer was accepted, which suggests it reached the least price.
+- A listing is a claim. The seller's balance is sealed, so the contract cannot refuse a listing
+  for shares they do not hold. Accepting then moves nothing and returns the money.
 - Shares that have not been issued belong to nobody. An owner without shares of their own is
   paid nothing when the company is sold, and the app warns about it.
 - It records shares. It is not a legal share register.

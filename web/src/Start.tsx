@@ -4,7 +4,7 @@ import { companyAbi, registryAbi } from './abi';
 import { REGISTRY, reader, seal, send, type Session } from './chain';
 import { count, parsePercent, parseShares, partOf } from './company';
 import { foilScene, type Scene } from './foil';
-import { Form, Line, Outcome, Progress, toast, useTask } from './ui';
+import { Form, Line, Outcome, Progress, ShareLine, toast, useTask } from './ui';
 
 const LIMIT = 1_000_000_000_000n;
 const PRESETS = [
@@ -92,12 +92,10 @@ export function Start({ me, open, onBack }: { me: Session; open: (a: Address) =>
         <Form onSubmit={create}>
           <Line label="Name" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder="Suya Robotics" autoFocus />
           <Line label="Short code" value={code} onChange={(e) => setTyped(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8))} placeholder="SUYA" />
-          <Line
+          <ShareLine
             label="Share limit"
             value={authorised}
-            onChange={(e) => setAuthorised(e.target.value.replace(/[^\d,]/g, ''))}
-            onBlur={() => shares !== null && setAuthorised(count(shares))}
-            inputMode="numeric"
+            onText={setAuthorised}
             placeholder="10,000,000"
             aria-invalid={tooMany}
             aria-describedby={`${id}h`}
@@ -107,7 +105,7 @@ export function Start({ me, open, onBack }: { me: Session; open: (a: Address) =>
                 {label}
               </button>
             ))}
-          </Line>
+          </ShareLine>
           <Line
             label="Your stake %"
             value={stake}

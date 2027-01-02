@@ -5,7 +5,7 @@ import type { PageProps } from './App';
 import { ACL, aclAbi, reader, seal, send } from './chain';
 import { count, day, parseShares, short } from './company';
 import { Seal } from './Sheet';
-import { Form, Line, Outcome, Pop, Progress, Sealed, useTask } from './ui';
+import { Form, Line, Outcome, Pop, Progress, Sealed, ShareLine, useTask } from './ui';
 
 type Grant = { viewer?: Address; subject?: Address };
 
@@ -234,7 +234,7 @@ function Prove({ me, company, secrets, names, refresh, close }: PageProps & { cl
       <Form onSubmit={submit}>
         <Line label="Who" value={viewer} onChange={(e) => setViewer(e.target.value)} placeholder="0x…" aria-invalid={wrong || self} disabled={!!task.busy} />
         <Line label="Name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Bank" disabled={!!task.busy} />
-        <Line label="At least" value={text} onChange={(e) => setText(e.target.value)} inputMode="numeric" placeholder="100,000 shares" aria-invalid={tooMany} disabled={!!task.busy} />
+        <ShareLine label="At least" value={text} onText={setText} placeholder="100,000 shares" aria-invalid={tooMany} disabled={!!task.busy} />
         <Line label="Reason" value={purpose} onChange={(e) => setPurpose(e.target.value)} maxLength={140} placeholder="Loan application" disabled={!!task.busy} />
         {task.busy ? (
           <Progress steps={PROVE} now={task.busy} />

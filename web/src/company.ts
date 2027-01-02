@@ -74,7 +74,7 @@ export const isCompany = (address: Address) =>
 // Filed under the registry too, so companies from an older version of Stub do not linger in the list.
 const seenKey = (me: Address) => `stub:seen:${REGISTRY}:${me}`;
 export const seenCompanies = (me: Address): Address[] => JSON.parse(localStorage.getItem(seenKey(me)) || '[]');
-const remember = (me: Address, company: Address) => {
+export const remember = (me: Address, company: Address) => {
   const old = seenCompanies(me);
   if (!old.includes(company)) localStorage.setItem(seenKey(me), JSON.stringify([company, ...old].slice(0, 12)));
 };
