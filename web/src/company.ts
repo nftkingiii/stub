@@ -78,16 +78,16 @@ export async function allCompanies(): Promise<Address[]> {
   return Array.from({ length: Math.max(0, next - first) }, (_, i) => getContractAddress({ from: REGISTRY!, nonce: BigInt(next - 1 - i) }));
 }
 
-/** Companies this wallet owns or has held shares in, however it came by them. */
+/** Companies this wallet owns or holds shares in, however it came by them. */
 export async function myCompanies(me: Address) {
   const all = await allCompanies();
   const mine = await Promise.all(
     all.map(async (address) => {
-      const [owner, balance] = await Promise.all([
+      const [owner, holders] = await Promise.all([
         bulk.readContract({ address, abi: companyAbi, functionName: 'owner' }),
-        bulk.readContract({ address, abi: companyAbi, functionName: 'confidentialBalanceOf', args: [me] }),
+        bulk.readContract({ address, abi: companyAbi, functionName: 'holders' }),
       ]);
-      return { address, owns: owner === me, holds: balance !== zeroHash };
+      return { address, owns: owner === me, holds: holders.includes(me) };
     }),
   );
   return mine.filter((c) => c.owns || c.holds);
